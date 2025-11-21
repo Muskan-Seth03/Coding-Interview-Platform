@@ -9,21 +9,38 @@ export const inngest= new Inngest({id: "talent-iq"});
 const syncUser= inngest.createFunction(
     {id: "sync-user"},
     {event: "clerk/user.created"},
-    async ({event})=>{
-        await connectDb();
+     async ({event, step}) => {
+        try {
+            await connectDb();
+            
+            const {id, email_addresses, first_name, last_name, image_url} = event.data;
+            
+            // Validate required fields
+            if (!id) {
+                throw new Error("Missing required field: id");
+            }
 
-        const {id, email_addresses, first_name, last_name, image_url}= event.data
+            const email = email_addresses?.[0]?.email_address;
+            if (!email) {
+                throw new Error("Missing required field: email");
+            }
+            
+            const newUser = {
+                clerkId: id,
+                name: [first_name, last_name].filter(Boolean).join(" ").trim() || "Unknown",
+                email,
+                profileImage: image_url || ""
+            };
 
-        const newUser={
-            clerkId: id,
-            name: `${first_name || ""} ${last_name || ""}`,
-            email: email_addresses[0]?.email_address,
-            profileImage: image_url
+            await User.create(newUser);
+            return { success: true, userId: id };
+            } catch (error) {
+                console.error("Error syncing user:", error);
+                throw error; // Re-throw to let Inngest handle retries
+            }
         }
+    );
 
-        await User.create(newUser);
-    }
-);
 
 const deleteUserFromDB= inngest.createFunction(
     {id: "delete-user-from-db"},

@@ -20,7 +20,7 @@ app.use(cors({origin: ENV.CLIENT_URL, credentials: true}))
 // and  https://coding-interview-platform-mgugx.sevalla.app  for production
 
 
-app.use("api/inngest", serve({client: inngest, functions}));
+app.use("/api/inngest", serve({client: inngest, functions}));
 
 app.get("/health", (req, res)=>{
     res.status(200).json({message: "API is up and running"});
