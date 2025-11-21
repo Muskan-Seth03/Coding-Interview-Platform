@@ -1,12 +1,26 @@
 import express from "express";
 import path from "path";
+import cors from "cors";
 
 import {ENV} from "./lib/env.js";
 import { connectDb } from "./lib/db.js";
+import {serve} from "inngest/express";
+import {inngest, functions} from "./lib/inngest.js";
 
 const app= express();
 
 const __dirname= path.resolve();
+
+app.use(express.json())
+// app.use(cors())     use this for development
+app.use(cors({origin: ENV.CLIENT_URL, credentials: true}))    
+
+// credentials: true   ?? server allows browser to include cookies on request
+// client_url is http://localhost:5173  frontend url for development
+// and  https://coding-interview-platform-mgugx.sevalla.app  for production
+
+
+app.use("/api/inngest", serve({client: inngest, functions}));
 
 app.get("/health", (req, res)=>{
     res.status(200).json({message: "API is up and running"});
