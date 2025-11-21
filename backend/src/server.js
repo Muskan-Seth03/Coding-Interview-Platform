@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 
 import {ENV} from "./lib/env.js";
+import { connectDb } from "./lib/db.js";
 
 const app= express();
 
@@ -28,6 +29,17 @@ if(ENV.NODE_ENV == "production"){
 // ../frontend/dist/index.html  is optimized production ready react application.
 
 
-app.listen(ENV.PORT, ()=>{
-    console.log("server is running at port:", ENV.PORT );
-})
+
+const startServer= async()=>{
+    try{
+        await connectDb();
+        const port = ENV.PORT || 3000;
+        app.listen(port, ()=>{
+            console.log("server is running at port:", ENV.PORT );
+        });        
+    }catch(error){
+        console.error("Error starting the server", error);
+        process.exit(1);      
+    }
+}
+startServer();

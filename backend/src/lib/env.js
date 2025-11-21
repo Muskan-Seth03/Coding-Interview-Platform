@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 
-dotenv.config()
+dotenv.config({quiet: true});      // this ensures that the warning of injecting env variables in file from .env 
 
 export const ENV= {
     PORT: process.env.PORT,
