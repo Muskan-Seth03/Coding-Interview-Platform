@@ -33,11 +33,13 @@ if(ENV.NODE_ENV == "production"){
 const startServer= async()=>{
     try{
         await connectDb();
-        app.listen(ENV.PORT, ()=>{
+        const port = ENV.PORT || 3000;
+        app.listen(port, ()=>{
             console.log("server is running at port:", ENV.PORT );
         });        
     }catch(error){
-        console.error("Error starting the server", error);      
+        console.error("Error starting the server", error);
+        process.exit(1);      
     }
 }
 startServer();
