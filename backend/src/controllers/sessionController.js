@@ -16,13 +16,15 @@ export async function createSession(req, res) {
         // create session in db
         const session = await Session.create({problem, difficulty, host: userId, callId});
         
-        // create stream video call
+        try {
+         // create stream video call
         await streamClient.video.call("default", callId).getOrCreate({
             data:{
                 created_by_id: clerkId,
                 custom: {problem, difficulty, sessionId: session._id.toString()}
             },
         });
+
         // chat messaging
         const channel= chatClient.channel("messaging", callId, {
             name: `${problem} Session`,
@@ -32,12 +34,17 @@ export async function createSession(req, res) {
 
         await channel.create();
         return res.status(201).json({message: "Session created successfully", session});
-    } catch (error) {
-        console.error("Error creating session:", error.message);
-        return res.status(500).json({message: "Internal server error"});
-        
+    } 
+    catch (streamError) {
+        // Rollback: delete the session from DB if stream operations fail
+        await Session.findByIdAndDelete(session._id);
+        console.error("Error creating stream resources:", streamError.message);
+        return res.status(500).json({message: "Failed to initialize session resources"});
     }
-
+    } catch (error) {
+     console.error("Error creating session:", error.message);
+     return res.status(500).json({message: "Internal server error"});
+    }
 }
 
 
@@ -62,7 +69,7 @@ export async function getMyRecentSessions(req, res) {
         const userId= req.user._id;
         const sessions= await Session.find({
             status:"completed",
-            $or:[{host: userId}, {participants: userId}],
+            $or:[{host: userId}, {participant: userId}],
         })
         .populate("host", "name profileImage email clerkId")
         .sort({createdAt: -1})
@@ -82,20 +89,13 @@ export async function getSessionById(req, res) {
 
         const session= await Session.findById(id)
         .populate("host", "name profileImage email clerkId")
-        .populate("participants", "name profileImage email clerkId");
+        .populate("participant", "name profileImage email clerkId");
         
         // if session with that id is found
         if(!session){
             return res.status(404).json({message: "Session not found"});
         }
         return res.status(200).json({session});
-
-    } catch (error) {
-        console.log("Error in getSessionById controller", error.message);
-        return res.status(500).json({message: "Internal server error"});
-        
-    }
-}
 export async function joinSession(req, res) {
     try {
         const {id}= req.params;
@@ -108,6 +108,12 @@ export async function joinSession(req, res) {
         if(!session){
             return res.status(404).json({message: "Session not found"});
         }
+        
+        // prevent host from joining their own session
+        if(session.host.toString() === userId.toString()){
+            return res.status(400).json({message: "Host cannot join their own session"});
+        }
+        
         // add user to participants if not already present
         // check if participant slot is already filled
         
@@ -122,6 +128,12 @@ export async function joinSession(req, res) {
         await channel.addMembers([clerkId]);
         
         return res.status(200).json({session});
+
+    } catch (error) {
+        console.log("Error in joinSession controller", error.message);
+        return res.status(500).json({message: "Internal server error"});
+    }
+}        return res.status(200).json({session});
 
     } catch (error) {
         console.log("Error in joinSession controller", error.message);
