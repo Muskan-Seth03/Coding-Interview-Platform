@@ -6,7 +6,7 @@ const apiSecret= ENV.STREAM_API_SECRET
 
 
 if(!apiKey || !apiSecret){
-    console.error("STREAM_API_KEY AND STREAM_API_SECRET is missing");
+        console.error("STREAM_API_KEY AND STREAM_API_SECRET is missing");
 }
 
 export const chatClient= StreamChat.getInstance(apiKey, apiSecret);
@@ -21,14 +21,7 @@ export const upsertStreamUser= async(userData)=>{
 };
 
 export const deleteStreamUser= async(userId)=>{
-    try {
-        await chatClient.deleteUser(userId)
-        console.log("Stream user deleted successfully:", userId );
-        
-        
-    } catch (error) {
-        console.error("Error deleting Stream user:", error);
-    }
+    await chatClient.deleteUser(userId);
+    console.log("Stream user deleted successfully:", userId);
 };
-
 // add another function for genrating token 

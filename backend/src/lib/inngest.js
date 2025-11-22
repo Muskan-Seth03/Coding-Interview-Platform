@@ -61,8 +61,12 @@ const deleteUserFromDB= inngest.createFunction(
 
         await User.deleteOne({clerkId: id});
 
-        await deleteStreamUser(id.toString());
-    }
+        try {
+            await deleteStreamUser(id.toString());
+        } catch (error) {
+            console.error("Failed to delete user from Stream Chat:", error);
+            throw error; // Let Inngest retry
+        }    }
 );
 
 
