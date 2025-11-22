@@ -1,11 +1,13 @@
 import express from "express";
 import path from "path";
 import cors from "cors";
+import { clerkMiddleware } from '@clerk/express';
 
 import {ENV} from "./lib/env.js";
 import { connectDb } from "./lib/db.js";
 import {serve} from "inngest/express";
 import {inngest, functions} from "./lib/inngest.js";
+import chatRoutes from "./routes/chatRoutes.js";
 
 const app= express();
 
@@ -19,16 +21,23 @@ app.use(cors({origin: ENV.CLIENT_URL, credentials: true}))
 // client_url is http://localhost:5173  frontend url for development
 // and  https://coding-interview-platform-mgugx.sevalla.app  for production
 
+app.use(clerkMiddleware());     // The clerkMiddleware() function checks the request's cookies and headers for a session JWT and, if found, attaches the Auth object to the request object under the auth key.
 
 app.use("/api/inngest", serve({client: inngest, functions}));
+app.use("/api/chat", chatRoutes);
 
 app.get("/health", (req, res)=>{
     res.status(200).json({message: "API is up and running"});
 })
 
-app.get("/books", (req, res)=>{
-    res.status(200).json({message: "This is books endpoint"});
-})
+
+
+// -- testing purpose only
+// // when you pass an array of middleware to express, it automatically calls next() after each middleware and execute each middleware sequentially
+
+// app.get("/video-calls", protectRoute, (req, res)=>{
+//     res.status(200).json({message: "This is protected route for video calls"});
+// })
 
 // make our app ready for deployment
 if(ENV.NODE_ENV == "production"){
