@@ -114,6 +114,10 @@ export async function joinSession(req, res) {
         if(!session){
             return res.status(404).json({message: "Session not found"});
         }
+
+        if (session.status !== "active") {  
+            return res.status(400).json({ message: "Session is not active" });  
+        } 
         
         // prevent host from joining their own session
         if(session.host.toString() === userId.toString()){
