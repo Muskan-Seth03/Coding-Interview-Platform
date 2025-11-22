@@ -3,6 +3,7 @@
 import {Inngest} from "inngest";
 import {connectDb} from "./db.js"
 import User from "../models/User.js";
+import { deleteStreamUser, upsertStreamUser } from "./stream.js";
 
 export const inngest= new Inngest({id: "talent-iq"});
 
@@ -33,8 +34,16 @@ const syncUser= inngest.createFunction(
             };
 
             await User.create(newUser);
+
+            await upsertStreamUser({
+                id: newUser.clerkId.toString(),
+                name: newUser.name,
+                image: newUser.profileImage
+            });
+
             return { success: true, userId: id };
-            } catch (error) {
+            
+        } catch (error) {
                 console.error("Error syncing user:", error);
                 throw error; // Re-throw to let Inngest handle retries
             }
@@ -51,7 +60,11 @@ const deleteUserFromDB= inngest.createFunction(
         const {id}= event.data;
 
         await User.deleteOne({clerkId: id});
+
+        await deleteStreamUser(id.toString());
     }
 );
+
+
 
 export const functions=[syncUser, deleteUserFromDB]
