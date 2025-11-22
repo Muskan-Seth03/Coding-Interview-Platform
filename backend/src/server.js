@@ -8,7 +8,7 @@ import { connectDb } from "./lib/db.js";
 import {serve} from "inngest/express";
 import {inngest, functions} from "./lib/inngest.js";
 import chatRoutes from "./routes/chatRoutes.js";
-
+import sessionRoute from "./routes/sessionRoute.js";
 const app= express();
 
 const __dirname= path.resolve();
@@ -25,6 +25,8 @@ app.use(clerkMiddleware());     // The clerkMiddleware() function checks the req
 
 app.use("/api/inngest", serve({client: inngest, functions}));
 app.use("/api/chat", chatRoutes);
+app.use("/api/sessions", sessionRoute);
+
 
 app.get("/health", (req, res)=>{
     res.status(200).json({message: "API is up and running"});
