@@ -96,6 +96,12 @@ export async function getSessionById(req, res) {
             return res.status(404).json({message: "Session not found"});
         }
         return res.status(200).json({session});
+
+    } catch (error) {
+        console.log("Error in getSessionById controller:", error.message);
+        return res.status(500).json({message: "Internal server error"});        
+    }
+}
 export async function joinSession(req, res) {
     try {
         const {id}= req.params;
@@ -133,13 +139,8 @@ export async function joinSession(req, res) {
         console.log("Error in joinSession controller", error.message);
         return res.status(500).json({message: "Internal server error"});
     }
-}        return res.status(200).json({session});
-
-    } catch (error) {
-        console.log("Error in joinSession controller", error.message);
-        return res.status(500).json({message: "Internal server error"});
-    }
 }
+
 export async function endSession(req, res) {
     try {
         const {id}= req.params;
