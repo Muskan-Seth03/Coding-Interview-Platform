@@ -10,7 +10,7 @@ function App() {
   return (
     <>
     <Routes>    
-      //*if user hits /about endpoint, show the AboutPage 
+      {/* //*if user hits /about endpoint, show the AboutPage  */}
       
       <Route path="/" element={<HomePage />} />
       <Route path="/problems" element={isSignedIn ? <ProblemsPage />: <Navigate to ={"/"}/>}/>
