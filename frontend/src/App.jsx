@@ -1,5 +1,5 @@
 import { SignedIn, SignedOut, SignInButton, SignOutButton, UserButton, useUser } from '@clerk/clerk-react';
-import { Navigate, replace, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import HomePage from '../pages/HomePage';
 import ProblemsPage from '../pages/ProblemsPage';
 import DashboardPage from '../pages/DashboardPage';
@@ -22,14 +22,16 @@ function App() {
 <Routes>    
       {/* //*if user hits /about endpoint, show the AboutPage  */}
       
-      <Route path="/" element={!isSignedIn ? <Navigate to ="/dashboard"/> : <HomePage/>}/>
+      <Route path="/" element={!isSignedIn ? <HomePage/> : <Navigate to = {"/dashboard"} />} />
       <Route path="/dashboard" element= {isSignedIn ? <DashboardPage /> : <Navigate to={"/"} />} />      
-      <Route path="/problems" element={isSignedIn ? <ProblemsPage />: <Navigate to ={"/"}/>}/>
+      <Route path="/problems" element={isSignedIn ? <ProblemsPage />: <Navigate to ={"/"} />}/>
     </Routes>
 
     <Toaster toastOptions={{duration: 3000}}/>
     
     {/* //todo: tanStack query and caching setup, axios */}
+    {/* //*done */}
+
     </>
   );
 }
