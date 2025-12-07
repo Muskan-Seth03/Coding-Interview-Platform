@@ -61,7 +61,7 @@ export const useJoinSession = (id) => {
 export const useEndSession = (id) => {
   const result = useMutation({
     mutationKey: ["endSession"],
-    mutationFn: sessionApi.endSession(id),
+    mutationFn: () => sessionApi.endSession(id),
     onSuccess: () => toast.success("Session ended successfully!"),
     onError: (error) => toast.error(error.response?.data?.message || "Failed to end session"),
   });
