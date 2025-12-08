@@ -1,7 +1,7 @@
-<h1 align="center">✨ Full-Stack Interview Platform ✨</h1>
+<h1 align="center">✨ Coding Interview Platform ✨</h1>
 
 ![Demo App URL](/frontend/public/image.png)
-![Demo App URL](https://coding-interview-platform-mgugx.sevalla.app/)
+LIVE URL: https://coding-interview-platform-mgugx.sevalla.app
 
 ✨ Key Features:
 
